@@ -1,0 +1,7 @@
+# Release Notes — Files v2
+
+## Highlights
+
+- Added multi-file ZIP archive export and one-click extraction.
+- Added hover Path popover with backdrop veil in header breadcrumbs.
+- Added instant cross-folder search with Location column.

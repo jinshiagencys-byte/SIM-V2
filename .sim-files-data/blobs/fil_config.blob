@@ -1,0 +1,23 @@
+{
+  "workspace": "Core Automation",
+  "version": "2.4.0",
+  "storage": {
+    "maxFileSizeMb": 50,
+    "indexFormats": ["md", "csv", "json", "txt", "pdf"],
+    "retentionDays": 30
+  },
+  "agents": [
+    {
+      "id": "triage-bot",
+      "model": "gemini-2.5-flash",
+      "temperature": 0.2,
+      "tools": ["file_read", "file_search", "csv_query"]
+    },
+    {
+      "id": "report-composer",
+      "model": "gemini-2.5-pro",
+      "temperature": 0.4,
+      "tools": ["file_write", "chart_render"]
+    }
+  ]
+}

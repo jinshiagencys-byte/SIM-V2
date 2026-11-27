@@ -1,0 +1,9 @@
+flowchart LR
+  Upload[File Upload / Drop] --> Classify{Detect Category}
+  Classify -->|Markdown| RichEditor[Inline Rich Editor]
+  Classify -->|CSV / JSON| DataGrid[Table & Split View]
+  Classify -->|HTML / SVG / Mermaid| Sandbox[Sandboxed Preview]
+  Classify -->|ZIP Archive| Unzip[Extract to Folder]
+  RichEditor --> Share[Share Link Controls]
+  DataGrid --> Share
+  Sandbox --> Share

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 28px; background: #fafafa; color: #1a1a1a; }
+    .card { max-width: 680px; margin: 0 auto; background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 24px; }
+    h1 { font-size: 18px; margin: 0 0 6px; }
+    p { font-size: 13px; color: #525252; margin: 0 0 20px; }
+    .bars { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: grid; grid-template-columns: 150px 1fr 64px; align-items: center; gap: 12px; font-size: 13px; }
+    .track { height: 10px; background: #f3f3f3; border-radius: 6px; overflow: hidden; }
+    .fill { height: 100%; background: #1a1a1a; border-radius: 6px; transition: width 0.3s ease; }
+    .val { text-align: right; font-variant-numeric: tabular-nums; color: #525252; }
+    button { margin-top: 18px; padding: 7px 14px; border-radius: 8px; border: 1px solid #d8d8d8; background: #fff; cursor: pointer; font-size: 12px; font-weight: 500; }
+    button:hover { background: #f2f2f2; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Stage Latency Breakdown (P95)</h1>
+    <p>Interactive HTML artifact previewed safely inside an isolated sandbox.</p>
+    <div class="bars" id="bars"></div>
+    <button onclick="shuffle()">Simulate Sample Run</button>
+  </div>
+  <script>
+    const stages = [
+      { label: 'Upload & Hash', ms: 140 },
+      { label: 'MIME Inspection', ms: 65 },
+      { label: 'Index Extraction', ms: 420 },
+      { label: 'Vector Chunking', ms: 290 },
+      { label: 'Cache Commit', ms: 95 }
+    ];
+    function render() {
+      const max = Math.max(...stages.map(s => s.ms));
+      document.getElementById('bars').innerHTML = stages.map(s =>
+        '<div class="row"><span>' + s.label + '</span><div class="track"><div class="fill" style="width:' + Math.round((s.ms / max) * 100) + '%"></div></div><span class="val">' + s.ms + ' ms</span></div>'
+      ).join('');
+    }
+    function shuffle() {
+      stages.forEach(s => { s.ms = Math.max(40, Math.round(s.ms * (0.7 + Math.random() * 0.6))); });
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>

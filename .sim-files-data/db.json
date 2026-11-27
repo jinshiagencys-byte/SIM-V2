@@ -1,0 +1,208 @@
+{
+  "workspaceId": "ws_sim_studio",
+  "workspaceName": "Sim Studio Workspace",
+  "members": [
+    {
+      "id": "usr_maya",
+      "name": "Maya Lin",
+      "email": "maya@sim.ai",
+      "initials": "ML",
+      "color": "#33b4ff"
+    },
+    {
+      "id": "usr_lucas",
+      "name": "Lucas Bernard",
+      "email": "lucas@sim.ai",
+      "initials": "LB",
+      "color": "#6f3dfa"
+    },
+    {
+      "id": "usr_aria",
+      "name": "Aria Patel",
+      "email": "aria@sim.ai",
+      "initials": "AP",
+      "color": "#33c482"
+    }
+  ],
+  "folders": [
+    {
+      "id": "fld_specs",
+      "name": "Agent Specs",
+      "parentId": null,
+      "userId": "usr_maya",
+      "createdAt": "2026-11-25T21:08:33.338Z",
+      "updatedAt": "2026-11-27T19:33:33.338Z",
+      "deletedAt": null
+    },
+    {
+      "id": "fld_datasets",
+      "name": "Datasets",
+      "parentId": null,
+      "userId": "usr_lucas",
+      "createdAt": "2026-11-26T13:28:33.338Z",
+      "updatedAt": "2026-11-27T15:48:33.338Z",
+      "deletedAt": null
+    },
+    {
+      "id": "fld_artifacts",
+      "name": "Artifacts",
+      "parentId": "fld_specs",
+      "userId": "usr_aria",
+      "createdAt": "2026-11-26T21:08:33.338Z",
+      "updatedAt": "2026-11-27T18:08:33.338Z",
+      "deletedAt": null
+    }
+  ],
+  "files": [
+    {
+      "id": "fil_arch",
+      "name": "workspace-architecture.md",
+      "type": "text/markdown",
+      "size": 1147,
+      "folderId": null,
+      "uploadedBy": "usr_maya",
+      "uploadedAt": "2026-11-24T23:08:33.338Z",
+      "updatedAt": "2026-11-27T20:50:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_arch.blob",
+      "deletedAt": null
+    },
+    {
+      "id": "fil_metrics",
+      "name": "execution-metrics.csv",
+      "type": "text/csv",
+      "size": 873,
+      "folderId": null,
+      "uploadedBy": "usr_lucas",
+      "uploadedAt": "2026-11-26T21:48:33.338Z",
+      "updatedAt": "2026-11-27T20:03:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_metrics.blob",
+      "deletedAt": null
+    },
+    {
+      "id": "fil_pipeline",
+      "name": "routing-flow.mmd",
+      "type": "text/x-mermaid",
+      "size": 385,
+      "folderId": null,
+      "uploadedBy": "usr_aria",
+      "uploadedAt": "2026-11-27T05:08:33.338Z",
+      "updatedAt": "2026-11-27T18:48:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_pipeline.blob",
+      "deletedAt": null
+    },
+    {
+      "id": "fil_artifact",
+      "name": "latency-snapshot.html",
+      "type": "text/html",
+      "size": 2234,
+      "folderId": null,
+      "uploadedBy": "usr_maya",
+      "uploadedAt": "2026-11-27T09:08:33.338Z",
+      "updatedAt": "2026-11-27T17:38:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_artifact.blob",
+      "deletedAt": null
+    },
+    {
+      "id": "fil_config",
+      "name": "agent-runtime.json",
+      "type": "application/json",
+      "size": 508,
+      "folderId": null,
+      "uploadedBy": "usr_lucas",
+      "uploadedAt": "2026-11-27T12:08:33.338Z",
+      "updatedAt": "2026-11-27T16:58:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_config.blob",
+      "deletedAt": null
+    },
+    {
+      "id": "fil_logo",
+      "name": "workspace-topology.svg",
+      "type": "image/svg+xml",
+      "size": 1858,
+      "folderId": null,
+      "uploadedBy": "usr_aria",
+      "uploadedAt": "2026-11-27T14:28:33.338Z",
+      "updatedAt": "2026-11-27T16:08:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_logo.blob",
+      "deletedAt": null
+    },
+    {
+      "id": "fil_ts",
+      "name": "file-parser.ts",
+      "type": "application/typescript",
+      "size": 542,
+      "folderId": null,
+      "uploadedBy": "usr_maya",
+      "uploadedAt": "2026-11-27T16:28:33.338Z",
+      "updatedAt": "2026-11-27T19:13:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_ts.blob",
+      "deletedAt": null
+    },
+    {
+      "id": "fil_prompt",
+      "name": "prompt-guidelines.md",
+      "type": "text/markdown",
+      "size": 276,
+      "folderId": "fld_specs",
+      "uploadedBy": "usr_maya",
+      "uploadedAt": "2026-11-26T10:08:33.338Z",
+      "updatedAt": "2026-11-27T19:33:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_prompt.blob",
+      "deletedAt": null
+    },
+    {
+      "id": "fil_policy",
+      "name": "routing-policy.yaml",
+      "type": "application/x-yaml",
+      "size": 244,
+      "folderId": "fld_specs",
+      "uploadedBy": "usr_aria",
+      "uploadedAt": "2026-11-26T16:48:33.338Z",
+      "updatedAt": "2026-11-27T14:28:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_policy.blob",
+      "deletedAt": null
+    },
+    {
+      "id": "fil_segments",
+      "name": "customer-segments.csv",
+      "type": "text/csv",
+      "size": 218,
+      "folderId": "fld_datasets",
+      "uploadedBy": "usr_lucas",
+      "uploadedAt": "2026-11-26T15:08:33.338Z",
+      "updatedAt": "2026-11-27T15:48:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_segments.blob",
+      "deletedAt": null
+    },
+    {
+      "id": "fil_release",
+      "name": "sim-release-notes.md",
+      "type": "text/markdown",
+      "size": 236,
+      "folderId": "fld_artifacts",
+      "uploadedBy": "usr_aria",
+      "uploadedAt": "2026-11-27T01:08:33.338Z",
+      "updatedAt": "2026-11-27T18:08:33.338Z",
+      "isBinary": false,
+      "blobName": "fil_release.blob",
+      "deletedAt": null
+    }
+  ],
+  "shares": [],
+  "pinnedFileIds": [
+    "fil_arch"
+  ],
+  "pinnedFolderIds": [
+    "fld_specs"
+  ]
+}

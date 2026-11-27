@@ -1,0 +1,6 @@
+{
+  "name": "Sim",
+  "description": "Collaborative AI agent workflow builder, knowledge base, structured tables, execution logs, and workspace file manager modeled on Sim Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

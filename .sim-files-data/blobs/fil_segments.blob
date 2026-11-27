@@ -1,0 +1,5 @@
+segment_id,segment_name,accounts,arr_usd,retention_pct
+seg_01,Enterprise AI Teams,42,840000,97.4
+seg_02,Growth SaaS Operators,128,612000,93.1
+seg_03,Research Labs,31,294000,95.8
+seg_04,Developer Agencies,76,348000,89.5

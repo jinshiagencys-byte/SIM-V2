@@ -1,0 +1,13 @@
+run_id,workflow_name,status,duration_ms,tokens_used,cost_usd,environment
+run_9041,Lead Enrichment Pipeline,success,1420,4820,0.0142,production
+run_9042,Support Ticket Triage,success,890,2190,0.0064,production
+run_9043,Invoice PDF Extractor,success,3140,9410,0.0281,production
+run_9044,Weekly Digest Synthesizer,warning,4810,15200,0.0456,staging
+run_9045,Lead Enrichment Pipeline,success,1310,4510,0.0135,production
+run_9046,CRM Contact Deduper,failed,620,1180,0.0031,production
+run_9047,Contract Clause Reviewer,success,5290,18400,0.0552,production
+run_9048,Support Ticket Triage,success,940,2310,0.0069,production
+run_9049,Knowledge Indexer,success,2750,7640,0.0229,staging
+run_9050,Onboarding Concierge,success,1180,3420,0.0102,production
+run_9051,Invoice PDF Extractor,success,2980,8950,0.0268,production
+run_9052,Release Notes Writer,success,1640,5120,0.0153,production

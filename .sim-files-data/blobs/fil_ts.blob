@@ -1,0 +1,23 @@
+export interface ParsedWorkspaceFile {
+  id: string
+  extension: string
+  previewable: boolean
+  lineCount: number
+}
+
+export function inspectWorkspaceFile(
+  id: string,
+  filename: string,
+  content: string
+): ParsedWorkspaceFile {
+  const dotIdx = filename.lastIndexOf('.')
+  const extension = dotIdx > -1 ? filename.slice(dotIdx + 1).toLowerCase() : 'txt'
+  const previewable = new Set(['md', 'html', 'csv', 'svg', 'mmd']).has(extension)
+
+  return {
+    id,
+    extension,
+    previewable,
+    lineCount: content.split('\n').length,
+  }
+}

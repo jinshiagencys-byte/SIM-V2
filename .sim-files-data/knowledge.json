@@ -1,0 +1,270 @@
+{
+  "folders": [
+    {
+      "id": "kbf_eng",
+      "name": "Engineering",
+      "parentId": null,
+      "userId": "usr_maya",
+      "createdAt": "2026-11-25T16:14:10.925Z",
+      "updatedAt": "2026-11-27T20:04:10.925Z"
+    }
+  ],
+  "bases": [
+    {
+      "id": "kb_product_docs",
+      "name": "Product & API Docs",
+      "description": "Core architecture specifications, SDK reference, and workflow execution contracts for engineering agents.",
+      "folderId": "kbf_eng",
+      "userId": "usr_maya",
+      "createdAt": "2026-11-25T21:14:10.925Z",
+      "updatedAt": "2026-11-27T21:09:10.925Z",
+      "chunkingConfig": {
+        "strategy": "recursive",
+        "minChunkSize": 80,
+        "maxChunkSize": 450,
+        "overlapSize": 40
+      },
+      "tagDefinitions": [
+        {
+          "id": "tag_cat",
+          "slot": "tag1",
+          "displayName": "category",
+          "fieldType": "text"
+        },
+        {
+          "id": "tag_ver",
+          "slot": "tag2",
+          "displayName": "version",
+          "fieldType": "text"
+        },
+        {
+          "id": "tag_aud",
+          "slot": "tag3",
+          "displayName": "audience",
+          "fieldType": "text"
+        }
+      ],
+      "connectors": [
+        {
+          "id": "conn_ws_1",
+          "type": "workspace_files",
+          "name": "Workspace Files",
+          "status": "active",
+          "lastSyncedAt": "2026-11-27T21:09:10.925Z",
+          "itemCount": 2,
+          "configSummary": "Syncs Markdown & text docs from Workspace Files"
+        },
+        {
+          "id": "conn_gh_1",
+          "type": "github",
+          "name": "simstudioai/sim",
+          "status": "active",
+          "lastSyncedAt": "2026-11-27T19:44:10.925Z",
+          "itemCount": 1,
+          "configSummary": "apps/sim/docs/*.mdx (main)"
+        }
+      ]
+    },
+    {
+      "id": "kb_support_playbooks",
+      "name": "Customer Support Playbooks",
+      "description": "Escalation runbooks, SLA targets, and billing troubleshooting guides.",
+      "folderId": null,
+      "userId": "usr_aria",
+      "createdAt": "2026-11-26T15:34:10.925Z",
+      "updatedAt": "2026-11-27T19:14:10.925Z",
+      "chunkingConfig": {
+        "strategy": "sentence",
+        "minChunkSize": 60,
+        "maxChunkSize": 380,
+        "overlapSize": 30
+      },
+      "tagDefinitions": [
+        {
+          "id": "tag_tier",
+          "slot": "tag1",
+          "displayName": "tier",
+          "fieldType": "text"
+        },
+        {
+          "id": "tag_region",
+          "slot": "tag2",
+          "displayName": "region",
+          "fieldType": "text"
+        }
+      ],
+      "connectors": [
+        {
+          "id": "conn_notion_1",
+          "type": "notion",
+          "name": "Support Handbook",
+          "status": "active",
+          "lastSyncedAt": "2026-11-27T19:14:10.925Z",
+          "itemCount": 2,
+          "configSummary": "Notion Workspace · Escalations & SLAs"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "kdoc_runtime",
+      "knowledgeBaseId": "kb_product_docs",
+      "filename": "workflow-runtime-spec.md",
+      "mimeType": "text/markdown",
+      "fileSize": 677,
+      "tokenCount": 170,
+      "chunkCount": 1,
+      "enabled": true,
+      "processingStatus": "completed",
+      "processingError": null,
+      "uploadedAt": "2026-11-25T22:54:10.925Z",
+      "updatedAt": "2026-11-27T21:09:10.925Z",
+      "connectorId": "conn_ws_1",
+      "tags": {
+        "tag1": "architecture",
+        "tag2": "2.4",
+        "tag3": "developers"
+      }
+    },
+    {
+      "id": "kdoc_auth",
+      "knowledgeBaseId": "kb_product_docs",
+      "filename": "api-authentication-guide.md",
+      "mimeType": "text/markdown",
+      "fileSize": 560,
+      "tokenCount": 140,
+      "chunkCount": 1,
+      "enabled": true,
+      "processingStatus": "completed",
+      "processingError": null,
+      "uploadedAt": "2026-11-26T05:34:10.925Z",
+      "updatedAt": "2026-11-27T18:34:10.925Z",
+      "connectorId": "conn_gh_1",
+      "tags": {
+        "tag1": "security",
+        "tag2": "2.4",
+        "tag3": "developers"
+      }
+    },
+    {
+      "id": "kdoc_chunking",
+      "knowledgeBaseId": "kb_product_docs",
+      "filename": "chunking-strategies.txt",
+      "mimeType": "text/plain",
+      "fileSize": 374,
+      "tokenCount": 94,
+      "chunkCount": 1,
+      "enabled": true,
+      "processingStatus": "completed",
+      "processingError": null,
+      "uploadedAt": "2026-11-27T01:34:10.925Z",
+      "updatedAt": "2026-11-27T14:54:10.925Z",
+      "connectorId": null,
+      "tags": {
+        "tag1": "retrieval",
+        "tag2": "2.3",
+        "tag3": "ml-engineers"
+      }
+    },
+    {
+      "id": "kdoc_sla",
+      "knowledgeBaseId": "kb_support_playbooks",
+      "filename": "enterprise-sla-response.md",
+      "mimeType": "text/markdown",
+      "fileSize": 377,
+      "tokenCount": 94,
+      "chunkCount": 1,
+      "enabled": true,
+      "processingStatus": "completed",
+      "processingError": null,
+      "uploadedAt": "2026-11-26T17:14:10.925Z",
+      "updatedAt": "2026-11-27T19:14:10.925Z",
+      "connectorId": "conn_notion_1",
+      "tags": {
+        "tag1": "enterprise",
+        "tag2": "global"
+      }
+    },
+    {
+      "id": "kdoc_billing",
+      "knowledgeBaseId": "kb_support_playbooks",
+      "filename": "billing-seat-proration.md",
+      "mimeType": "text/markdown",
+      "fileSize": 293,
+      "tokenCount": 73,
+      "chunkCount": 1,
+      "enabled": true,
+      "processingStatus": "completed",
+      "processingError": null,
+      "uploadedAt": "2026-11-26T20:34:10.925Z",
+      "updatedAt": "2026-11-27T17:14:10.925Z",
+      "connectorId": "conn_notion_1",
+      "tags": {
+        "tag1": "team",
+        "tag2": "emea"
+      }
+    }
+  ],
+  "chunks": [
+    {
+      "id": "chk_48f98692c6e6",
+      "documentId": "kdoc_runtime",
+      "knowledgeBaseId": "kb_product_docs",
+      "chunkIndex": 0,
+      "content": "# Workflow Execution Runtime\n\nEvery workflow executes inside an isolated DAG scheduler. Nodes emit typed JSON envelopes containing execution metadata, latency metrics, and output payloads.\n\n## Parallel Branching & Retries\n\nWhen a router node splits execution into parallel branches, each branch receives an immutable snapshot of upstream state. Transient HTTP failures (429, 502, 503) automatically trigger exponential backoff up to three attempts.\n\n## Streaming & Tool Calling\n\nStreaming blocks flush partial deltas over Server-Sent Events (SSE) while preserving structured tool-call boundaries. Tool results are validated against Zod schemas before downstream blocks execute.",
+      "tokenCount": 170,
+      "enabled": true,
+      "createdAt": "2026-11-25T22:54:10.925Z",
+      "updatedAt": "2026-11-27T21:09:10.925Z"
+    },
+    {
+      "id": "chk_5f9ade3f4eb5",
+      "documentId": "kdoc_auth",
+      "knowledgeBaseId": "kb_product_docs",
+      "chunkIndex": 0,
+      "content": "# API Authentication & Scoped Tokens\n\nWorkspace API endpoints authenticate requests via Bearer API keys scoped to either a single workspace or an organization.\n\n## Rate Limiting & Quotas\n\nDefault workspace rate limits allow 120 requests per minute per API key. Burst traffic returns HTTP 429 with a Retry-After header indicating cooldown duration in seconds.\n\n## Webhook Signature Verification\n\nIncoming webhook payloads are signed with HMAC-SHA256 using the endpoint secret. Always compare digests using constant-time verification before parsing event bodies.",
+      "tokenCount": 140,
+      "enabled": true,
+      "createdAt": "2026-11-26T05:34:10.925Z",
+      "updatedAt": "2026-11-27T18:34:10.925Z"
+    },
+    {
+      "id": "chk_5ca95b9b0fca",
+      "documentId": "kdoc_chunking",
+      "knowledgeBaseId": "kb_product_docs",
+      "chunkIndex": 0,
+      "content": "Recursive chunking splits documents along natural Markdown headings and paragraph breaks before falling back to sentence boundaries. This preserves semantic coherence inside each vector chunk.\n\nToken-window chunking enforces strict fixed-token limits with configurable overlap, making it ideal for dense log files or uniform CSV extracts where structural markers are absent.",
+      "tokenCount": 94,
+      "enabled": true,
+      "createdAt": "2026-11-27T01:34:10.925Z",
+      "updatedAt": "2026-11-27T14:54:10.925Z"
+    },
+    {
+      "id": "chk_0c800f32d23c",
+      "documentId": "kdoc_sla",
+      "knowledgeBaseId": "kb_support_playbooks",
+      "chunkIndex": 0,
+      "content": "# Enterprise SLA & Escalation Matrix\n\nSeverity 1 (Production Outage): Initial engineering response within 15 minutes, continuous updates every 30 minutes until mitigation is confirmed. Severity 2 (Degraded Performance): Initial response within 2 hours during business hours. Escalate to the on-call infrastructure lead if P95 latency remains elevated for more than 45 minutes.",
+      "tokenCount": 94,
+      "enabled": true,
+      "createdAt": "2026-11-26T17:14:10.925Z",
+      "updatedAt": "2026-11-27T19:14:10.925Z"
+    },
+    {
+      "id": "chk_586b7ddf00db",
+      "documentId": "kdoc_billing",
+      "knowledgeBaseId": "kb_support_playbooks",
+      "chunkIndex": 0,
+      "content": "# Seat Proration & Plan Upgrades\n\nAdding new workspace members mid-cycle automatically generates a prorated line item for the remaining days in the current billing period. Downgrading seats takes effect at the next renewal date, and existing members retain read access until the cycle closes.",
+      "tokenCount": 73,
+      "enabled": true,
+      "createdAt": "2026-11-26T20:34:10.925Z",
+      "updatedAt": "2026-11-27T17:14:10.925Z"
+    }
+  ],
+  "pinnedBaseIds": [
+    "kb_product_docs"
+  ],
+  "pinnedFolderIds": []
+}

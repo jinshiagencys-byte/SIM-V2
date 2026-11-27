@@ -1,0 +1,7 @@
+# Prompt Guidelines
+
+Standards for system prompts stored in the workspace file library.
+
+- Keep system instructions concise and deterministic.
+- Reference workspace files by relative path rather than hardcoding URLs.
+- Validate structured JSON outputs against strict schemas.

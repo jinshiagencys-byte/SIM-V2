@@ -1,0 +1,26 @@
+# Workspace Files Architecture
+
+Centralized file library shared across workflows, agents, and team members.
+
+## Core Capabilities
+
+- **Hierarchical Folders**: Nested directories with drag-and-drop reorganization and spring-loaded breadcrumb navigation.
+- **Multi-Format Preview**: Live rich markdown editing, interactive HTML artifacts, sortable CSV data grids, Mermaid diagrams, and SVG zoomable canvases.
+- **Granular Sharing**: Generate public, password-protected, or email-allowlisted share links per document.
+
+## Supported File Categories
+
+| Category | Extensions | Mode |
+| --- | --- | --- |
+| Rich Document | `.md` | Inline Rich Editor |
+| Structured Data | `.csv`, `.json` | Data Grid & Split View |
+| Web & Vector | `.html`, `.svg`, `.mmd` | Sandboxed Live Preview |
+| Media & Docs | `.png`, `.webp`, `.pdf` | Zoomable / Embedded |
+
+## Keyboard Shortcuts
+
+1. Press `Cmd/Ctrl + F` in the list or inside a document to find matches.
+2. Press `Cmd/Ctrl + A` to select all rows in the active directory.
+3. Press `Cmd/Ctrl + S` inside any editor to save immediately.
+
+> Tip: Type `/` inside a Markdown document to open the block command menu.
