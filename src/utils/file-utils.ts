@@ -67,6 +67,7 @@ const TEXT_EDITABLE_EXTENSIONS = new Set([
 ])
 
 const IFRAME_PREVIEWABLE_EXTENSIONS = new Set(['pdf'])
+const DOCX_PREVIEWABLE_EXTENSIONS = new Set(['docx'])
 const IMAGE_PREVIEWABLE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico'])
 const AUDIO_PREVIEWABLE_EXTENSIONS = new Set(['mp3', 'm4a', 'wav', 'ogg', 'flac', 'aac', 'opus'])
 const VIDEO_PREVIEWABLE_EXTENSIONS = new Set(['mp4', 'mov', 'avi', 'mkv', 'webm'])
@@ -75,6 +76,9 @@ export function resolveFileCategory(mimeType: string | null, filename: string): 
   const mime = (mimeType || '').split(';')[0].trim().toLowerCase()
   if (mime && TEXT_EDITABLE_MIME_TYPES.has(mime)) return 'text-editable'
   if (mime === 'application/pdf') return 'iframe-previewable'
+  if (mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+    return 'docx-previewable'
+  }
   if (mime.startsWith('image/') && mime !== 'image/svg+xml') return 'image-previewable'
   if (mime.startsWith('audio/')) return 'audio-previewable'
   if (mime.startsWith('video/')) return 'video-previewable'
@@ -83,6 +87,7 @@ export function resolveFileCategory(mimeType: string | null, filename: string): 
   const ext = getFileExtension(filename)
   if (TEXT_EDITABLE_EXTENSIONS.has(ext)) return 'text-editable'
   if (IFRAME_PREVIEWABLE_EXTENSIONS.has(ext)) return 'iframe-previewable'
+  if (DOCX_PREVIEWABLE_EXTENSIONS.has(ext)) return 'docx-previewable'
   if (IMAGE_PREVIEWABLE_EXTENSIONS.has(ext)) return 'image-previewable'
   if (AUDIO_PREVIEWABLE_EXTENSIONS.has(ext)) return 'audio-previewable'
   if (VIDEO_PREVIEWABLE_EXTENSIONS.has(ext)) return 'video-previewable'
@@ -137,6 +142,8 @@ export function fileBrowserTypeLabel(mimeType: string, filename: string): string
     sql: 'SQL',
     txt: 'Text',
     pdf: 'PDF',
+    docx: 'Word Document',
+    doc: 'Word Document',
     zip: 'ZIP Archive',
     png: 'PNG Image',
     jpg: 'JPEG Image',

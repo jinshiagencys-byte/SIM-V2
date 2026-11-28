@@ -7,8 +7,6 @@ import {
   useState,
 } from 'react'
 import {
-  Activity,
-  Blocks,
   Calendar,
   Check,
   ChevronDown,
@@ -22,16 +20,12 @@ import {
   FolderPlus,
   HardDrive,
   HelpCircle,
-  Home,
-  LayoutTemplate,
   Link,
   Moon,
-  MoreHorizontal,
   PanelLeft,
   Pencil,
   Pin,
   Plus,
-  Rocket,
   Search,
   Send,
   Settings,
@@ -41,8 +35,6 @@ import {
   Type,
   Upload,
   User,
-  Workflow,
-  X,
 } from 'lucide-react'
 import {
   createFile,
@@ -62,19 +54,7 @@ import {
   triggerSingleFileDownload,
   uploadFileWithProgress,
 } from '@/src/api/files-client'
-import {
-  createWorkflow,
-  createWorkflowFolder,
-  deleteChatThread,
-  fetchChats,
-  fetchExecutionLogs,
-  fetchIntegrations,
-  fetchSkills,
-  fetchTablesList,
-  fetchTemplates,
-  fetchWorkflowsList,
-} from '@/src/api/sim-client'
-import { DeploymentsWorkspace } from '@/src/components/deployments/DeploymentsWorkspace'
+import { fetchTablesList } from '@/src/api/sim-client'
 import { FileRowContextMenu, FilesListContextMenu } from '@/src/components/files/ContextMenus'
 import { FilesEmptyState, ResourceNoResults } from '@/src/components/files/FilesEmptyState'
 import { FindBar } from '@/src/components/files/FindBar'
@@ -98,30 +78,18 @@ import {
 } from '@/src/components/files/ResourceShell'
 import { CommandPaletteModal, WorkspaceHelpModal } from '@/src/components/files/WorkspaceDialogs'
 import { FileViewer } from '@/src/components/files/viewer/FileViewer'
-import { HomeWorkspace } from '@/src/components/home/HomeWorkspace'
-import { IntegrationsWorkspace } from '@/src/components/integrations/IntegrationsWorkspace'
 import {
   type KnowledgeNavigationState,
   KnowledgeWorkspace,
 } from '@/src/components/knowledge/KnowledgeWorkspace'
 import { fetchKnowledgeList } from '@/src/api/knowledge-client'
-import { LogsWorkspace } from '@/src/components/logs/LogsWorkspace'
 import { SettingsWorkspace } from '@/src/components/settings/SettingsWorkspace'
 import { TablesWorkspace } from '@/src/components/tables/TablesWorkspace'
-import { TemplatesWorkspace } from '@/src/components/templates/TemplatesWorkspace'
-import { FloatingMenu, MenuItem, MenuSeparator, Modal, useToast } from '@/src/components/ui/OverlayPrimitives'
-import { WorkflowsWorkspace } from '@/src/components/workflows/WorkflowsWorkspace'
+import { FloatingMenu, MenuItem, MenuSeparator, useToast } from '@/src/components/ui/OverlayPrimitives'
 import type { KnowledgeBaseData, KnowledgeFolder } from '@/src/types/knowledge'
 import type {
-  AgentSkill,
-  ChatThread,
-  ExecutionLog,
-  IntegrationItem,
   SimWorkspaceSection,
   TableFolder,
-  WorkflowFolder,
-  WorkflowRecord,
-  WorkflowTemplate,
   WorkspaceTable,
 } from '@/src/types/sim'
 import type {
@@ -204,16 +172,9 @@ function matchesSizeBucket(bytes: number, buckets: SizeBucket[]): boolean {
 type WorkspaceSection = SimWorkspaceSection
 
 const VALID_SECTIONS = new Set<WorkspaceSection>([
-  'chat',
-  'integrations',
-  'home',
-  'workflows',
   'tables',
   'knowledge',
   'files',
-  'logs',
-  'templates',
-  'deployments',
   'settings',
 ])
 
@@ -221,37 +182,32 @@ function readUrlRoute(): {
   view: WorkspaceSection
   folderId: string | null
   fileId: string | null
-  wfId: string | null
   shareToken: string | null
   kb: KnowledgeNavigationState
 } {
   if (typeof window === 'undefined') {
     return {
-      view: 'chat',
+      view: 'tables',
       folderId: null,
       fileId: null,
-      wfId: null,
       shareToken: null,
       kb: { folderId: null, kbId: null, docId: null, chunkId: null },
     }
   }
   const params = new URLSearchParams(window.location.search)
   const rawView = params.get('view') as WorkspaceSection | null
-  let view: WorkspaceSection = 'chat'
+  let view: WorkspaceSection = 'tables'
   if (rawView && VALID_SECTIONS.has(rawView)) {
-    view = rawView === 'home' ? 'chat' : rawView
+    view = rawView
   } else if (params.has('kbId') || params.has('kbFolderId')) {
     view = 'knowledge'
   } else if (params.has('folderId') || params.has('fileId')) {
     view = 'files'
-  } else if (params.has('wfId')) {
-    view = 'workflows'
   }
   return {
     view,
     folderId: params.get('folderId'),
     fileId: params.get('fileId'),
-    wfId: params.get('wfId'),
     shareToken: params.get('share'),
     kb: {
       folderId: params.get('kbFolderId'),
@@ -266,7 +222,6 @@ function writeUrlRoute(next: {
   view?: WorkspaceSection
   folderId?: string | null
   fileId?: string | null
-  wfId?: string | null
   shareToken?: string | null
   kb?: KnowledgeNavigationState
 }) {
@@ -284,10 +239,7 @@ function writeUrlRoute(next: {
     params.set('view', 'files')
     if (next.folderId) params.set('folderId', next.folderId)
     if (next.fileId) params.set('fileId', next.fileId)
-  } else if (next.view === 'workflows') {
-    params.set('view', 'workflows')
-    if (next.wfId) params.set('wfId', next.wfId)
-  } else if (next.view && next.view !== 'chat') {
+  } else if (next.view && next.view !== 'tables') {
     params.set('view', next.view)
   }
   const qs = params.toString()
@@ -315,12 +267,8 @@ export function FilesWorkspace() {
   const [commandOpen, setCommandOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false)
-  const [workflowsMenuOpen, setWorkflowsMenuOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
-  const [newWfFolderOpen, setNewWfFolderOpen] = useState(false)
-  const [newWfFolderName, setNewWfFolderName] = useState('')
   const workspaceMenuBtnRef = useRef<HTMLButtonElement>(null)
-  const workflowsMenuBtnRef = useRef<HTMLButtonElement>(null)
   const profileMenuBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -343,11 +291,7 @@ export function FilesWorkspace() {
   const [activeSection, setActiveSection] = useState<WorkspaceSection>(initialRoute.view)
   const [currentFolderId, setCurrentFolderId] = useState<string | null>(initialRoute.folderId)
   const [selectedFileId, setSelectedFileId] = useState<string | null>(initialRoute.fileId)
-  const [activeWorkflowId, setActiveWorkflowId] = useState<string | null>(initialRoute.wfId)
   const [selectedTableId, setSelectedTableId] = useState<string | null>(null)
-  const [activeChatId, setActiveChatId] = useState<string | null>(null)
-  const [chatDraftPrompt, setChatDraftPrompt] = useState<string>('')
-  const [focusIntegrationId, setFocusIntegrationId] = useState<string | null>(null)
   const [sharePreviewToken, setSharePreviewToken] = useState<string | null>(
     initialRoute.shareToken
   )
@@ -359,7 +303,6 @@ export function FilesWorkspace() {
       setActiveSection(r.view)
       setCurrentFolderId(r.folderId)
       setSelectedFileId(r.fileId)
-      setActiveWorkflowId(r.wfId)
       setSharePreviewToken(r.shareToken)
       setKbRoute(r.kb)
     }
@@ -390,15 +333,8 @@ export function FilesWorkspace() {
     pinnedBaseIds: new Set(),
     pinnedFolderIds: new Set(),
   })
-  const [workflows, setWorkflows] = useState<WorkflowRecord[]>([])
-  const [workflowFolders, setWorkflowFolders] = useState<WorkflowFolder[]>([])
   const [tables, setTables] = useState<WorkspaceTable[]>([])
   const [tableFolders, setTableFolders] = useState<TableFolder[]>([])
-  const [logs, setLogs] = useState<ExecutionLog[]>([])
-  const [templates, setTemplates] = useState<WorkflowTemplate[]>([])
-  const [integrations, setIntegrations] = useState<IntegrationItem[]>([])
-  const [skills, setSkills] = useState<AgentSkill[]>([])
-  const [chats, setChats] = useState<ChatThread[]>([])
 
   // Detail state
   const [selectedFileDetail, setSelectedFileDetail] = useState<{
@@ -494,16 +430,6 @@ export function FilesWorkspace() {
     }
   }, [toast])
 
-  const refreshWorkflows = useCallback(async () => {
-    try {
-      const res = await fetchWorkflowsList()
-      setWorkflowFolders(res.folders)
-      setWorkflows(res.workflows)
-    } catch {
-      // ignore initial
-    }
-  }, [])
-
   const refreshTables = useCallback(async () => {
     try {
       const res = await fetchTablesList()
@@ -514,51 +440,9 @@ export function FilesWorkspace() {
     }
   }, [])
 
-  const refreshLogs = useCallback(async () => {
-    try {
-      const res = await fetchExecutionLogs()
-      setLogs(res.logs)
-    } catch {
-      // ignore
-    }
-  }, [])
-
-  const refreshIntegrations = useCallback(async () => {
-    try {
-      const res = await fetchIntegrations()
-      setIntegrations(res.integrations)
-    } catch {
-      // ignore
-    }
-  }, [])
-
-  const refreshSkills = useCallback(async () => {
-    try {
-      const res = await fetchSkills()
-      setSkills(res.skills)
-    } catch {
-      // ignore
-    }
-  }, [])
-
-  const refreshChats = useCallback(async () => {
-    try {
-      const res = await fetchChats()
-      setChats(res.chats)
-    } catch {
-      // ignore
-    }
-  }, [])
-
   useEffect(() => {
     void refreshWorkspace()
-    void refreshWorkflows()
     void refreshTables()
-    void refreshLogs()
-    void refreshIntegrations()
-    void refreshSkills()
-    void refreshChats()
-    void fetchTemplates().then((r) => setTemplates(r.templates)).catch(() => undefined)
     void fetchKnowledgeList()
       .then((res) =>
         setKbSummary({
@@ -569,15 +453,7 @@ export function FilesWorkspace() {
         })
       )
       .catch(() => undefined)
-  }, [
-    refreshWorkspace,
-    refreshWorkflows,
-    refreshTables,
-    refreshLogs,
-    refreshIntegrations,
-    refreshSkills,
-    refreshChats,
-  ])
+  }, [refreshWorkspace, refreshTables])
 
   // Load selected file detail
   useEffect(() => {
@@ -639,15 +515,11 @@ export function FilesWorkspace() {
   )
 
   const navigateToSection = useCallback(
-    (section: WorkspaceSection, wfId?: string | null) => {
+    (section: WorkspaceSection) => {
       const go = () => {
         setActiveSection(section)
-        if (section === 'workflows' && wfId) {
-          setActiveWorkflowId(wfId)
-        }
         writeUrlRoute({
           view: section,
-          wfId: wfId ?? activeWorkflowId,
           folderId: section === 'files' ? currentFolderId : null,
           kb: section === 'knowledge' ? kbRoute : undefined,
         })
@@ -659,7 +531,7 @@ export function FilesWorkspace() {
       }
       go()
     },
-    [selectedFileId, isDirty, activeWorkflowId, currentFolderId, kbRoute]
+    [selectedFileId, isDirty, currentFolderId, kbRoute]
   )
 
   const navigateToKnowledge = useCallback(
@@ -1701,102 +1573,6 @@ export function FilesWorkspace() {
         </div>
 
         <nav className='flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-1.5'>
-          {/* Primary Chat & Integrations */}
-          <div className='flex flex-col gap-0.5'>
-            <button
-              type='button'
-              title={sidebarCollapsed ? 'New chat' : undefined}
-              onClick={() => {
-                setActiveChatId(null)
-                setChatDraftPrompt('')
-                navigateToSection('chat')
-              }}
-              className={cn(
-                'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium transition-colors',
-                sidebarCollapsed && 'justify-center px-0',
-                (activeSection === 'chat' || activeSection === 'home') && !activeChatId
-                  ? 'bg-[var(--surface-active)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-body)] hover:bg-[var(--surface-hover)]'
-              )}
-            >
-              <Home className='size-[14px] shrink-0 text-[var(--text-icon)]' />
-              {!sidebarCollapsed && <span className='truncate'>New chat</span>}
-            </button>
-            <button
-              type='button'
-              title={sidebarCollapsed ? 'Integrations' : undefined}
-              onClick={() => {
-                setFocusIntegrationId(null)
-                navigateToSection('integrations')
-              }}
-              className={cn(
-                'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium transition-colors',
-                sidebarCollapsed && 'justify-center px-0',
-                activeSection === 'integrations'
-                  ? 'bg-[var(--surface-active)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-body)] hover:bg-[var(--surface-hover)]'
-              )}
-            >
-              <Blocks className='size-[14px] shrink-0 text-[var(--text-icon)]' />
-              {!sidebarCollapsed && <span className='truncate'>Integrations</span>}
-            </button>
-          </div>
-
-          {/* Chats History */}
-          {!sidebarCollapsed && (
-            <div className='flex flex-col gap-1'>
-              <div className='px-2.5 text-[11px] font-medium text-[var(--text-muted)]'>
-                Chats
-              </div>
-              {chats.length === 0 ? (
-                <div className='px-2.5 py-1 text-[12px] text-[var(--text-muted)]'>
-                  No chats yet
-                </div>
-              ) : (
-                <div className='flex flex-col gap-0.5'>
-                  {chats.slice(0, 10).map((chat) => {
-                    const active = activeSection === 'chat' && activeChatId === chat.id
-                    return (
-                      <div
-                        key={chat.id}
-                        className={cn(
-                          'group flex items-center justify-between gap-1 rounded-lg px-2.5 py-1 text-[12.5px] transition-colors',
-                          active
-                            ? 'bg-[var(--surface-active)] font-medium text-[var(--text-primary)]'
-                            : 'text-[var(--text-body)] hover:bg-[var(--surface-hover)]'
-                        )}
-                      >
-                        <button
-                          type='button'
-                          onClick={() => {
-                            setActiveChatId(chat.id)
-                            navigateToSection('chat')
-                          }}
-                          className='min-w-0 flex-1 truncate text-left'
-                        >
-                          {chat.title}
-                        </button>
-                        <button
-                          type='button'
-                          title='Delete chat'
-                          onClick={async (e) => {
-                            e.stopPropagation()
-                            await deleteChatThread(chat.id)
-                            if (activeChatId === chat.id) setActiveChatId(null)
-                            await refreshChats()
-                          }}
-                          className='hidden size-4 shrink-0 items-center justify-center rounded text-[var(--text-muted)] hover:text-red-500 group-hover:flex'
-                        >
-                          <X className='size-3' />
-                        </button>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-
           {/* Workspace Section */}
           <div className='flex flex-col gap-0.5'>
             {!sidebarCollapsed && (
@@ -1827,12 +1603,6 @@ export function FilesWorkspace() {
                 onClick: () =>
                   navigateToKnowledge({ folderId: null, kbId: null, docId: null, chunkId: null }),
               },
-              {
-                id: 'logs' as const,
-                label: 'Logs',
-                icon: Activity,
-                onClick: () => navigateToSection('logs'),
-              },
             ].map((item) => {
               const Icon = item.icon
               const isActive = activeSection === item.id
@@ -1856,95 +1626,6 @@ export function FilesWorkspace() {
               )
             })}
           </div>
-
-          {/* Workflows Section */}
-          {!sidebarCollapsed && (
-            <div className='flex flex-col gap-0.5'>
-              <div className='mb-0.5 flex items-center justify-between px-2.5'>
-                <span className='text-[11px] font-medium text-[var(--text-muted)]'>
-                  Workflows
-                </span>
-                <div className='flex items-center gap-0.5'>
-                  <button
-                    ref={workflowsMenuBtnRef}
-                    type='button'
-                    title='Workflow options'
-                    onClick={() => setWorkflowsMenuOpen((o) => !o)}
-                    className='flex size-5 items-center justify-center rounded text-[var(--text-icon)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
-                  >
-                    <MoreHorizontal className='size-3.5' />
-                  </button>
-                  <button
-                    type='button'
-                    title='New Workflow'
-                    onClick={async () => {
-                      const { workflow } = await createWorkflow({ name: 'Untitled Workflow' })
-                      await refreshWorkflows()
-                      navigateToSection('workflows', workflow.id)
-                    }}
-                    className='flex size-5 items-center justify-center rounded text-[var(--text-icon)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
-                  >
-                    <Plus className='size-3.5' />
-                  </button>
-                </div>
-              </div>
-
-              <div className='flex flex-col gap-0.5'>
-                {workflowFolders.map((fld) => (
-                  <div key={fld.id} className='mb-0.5'>
-                    <div className='flex items-center gap-2 px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-muted)]'>
-                      <Folder className='size-3 shrink-0' />
-                      <span className='truncate'>{fld.name}</span>
-                    </div>
-                    {workflows
-                      .filter((w) => w.folderId === fld.id)
-                      .map((wf) => (
-                        <button
-                          key={wf.id}
-                          type='button'
-                          onClick={() => navigateToSection('workflows', wf.id)}
-                          className={cn(
-                            'flex w-full items-center gap-2 rounded-lg py-1.5 pr-2.5 pl-6 text-left text-[12.5px] transition-colors',
-                            activeSection === 'workflows' &&
-                              (activeWorkflowId || workflows[0]?.id) === wf.id
-                              ? 'bg-[var(--surface-active)] font-medium text-[var(--text-primary)]'
-                              : 'text-[var(--text-body)] hover:bg-[var(--surface-hover)]'
-                          )}
-                        >
-                          <span
-                            style={{ backgroundColor: wf.color }}
-                            className='size-2 shrink-0 rounded-[2px]'
-                          />
-                          <span className='min-w-0 flex-1 truncate'>{wf.name}</span>
-                        </button>
-                      ))}
-                  </div>
-                ))}
-                {workflows
-                  .filter((w) => !w.folderId)
-                  .map((wf) => (
-                    <button
-                      key={wf.id}
-                      type='button'
-                      onClick={() => navigateToSection('workflows', wf.id)}
-                      className={cn(
-                        'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition-colors',
-                        activeSection === 'workflows' &&
-                          (activeWorkflowId || workflows[0]?.id) === wf.id
-                          ? 'bg-[var(--surface-active)] font-medium text-[var(--text-primary)]'
-                          : 'text-[var(--text-body)] hover:bg-[var(--surface-hover)]'
-                      )}
-                    >
-                      <span
-                        style={{ backgroundColor: wf.color }}
-                        className='size-2 shrink-0 rounded-[2px]'
-                      />
-                      <span className='min-w-0 flex-1 truncate'>{wf.name}</span>
-                    </button>
-                  ))}
-              </div>
-            </div>
-          )}
         </nav>
 
         {/* Bottom Profile & Help Footer */}
@@ -1996,22 +1677,13 @@ export function FilesWorkspace() {
             Workspace Settings
           </MenuItem>
           <MenuItem
-            icon={<LayoutTemplate />}
+            icon={<Trash2 />}
             onSelect={() => {
               setWorkspaceMenuOpen(false)
-              navigateToSection('templates')
+              setTrashOpen(true)
             }}
           >
-            Templates
-          </MenuItem>
-          <MenuItem
-            icon={<Rocket />}
-            onSelect={() => {
-              setWorkspaceMenuOpen(false)
-              navigateToSection('deployments')
-            }}
-          >
-            Deployments
+            Recently Deleted
           </MenuItem>
           <MenuSeparator />
           <MenuItem
@@ -2022,52 +1694,6 @@ export function FilesWorkspace() {
             }}
           >
             {theme === 'dark' ? 'Light theme' : 'Dark theme'}
-          </MenuItem>
-        </FloatingMenu>
-
-        {/* Workflows ··· Menu */}
-        <FloatingMenu
-          open={workflowsMenuOpen}
-          onOpenChange={setWorkflowsMenuOpen}
-          anchorRef={workflowsMenuBtnRef}
-          className='w-48'
-        >
-          <MenuItem
-            icon={<FolderPlus />}
-            onSelect={() => {
-              setWorkflowsMenuOpen(false)
-              setNewWfFolderOpen(true)
-            }}
-          >
-            New folder
-          </MenuItem>
-          <MenuItem
-            icon={<LayoutTemplate />}
-            onSelect={() => {
-              setWorkflowsMenuOpen(false)
-              navigateToSection('templates')
-            }}
-          >
-            Templates
-          </MenuItem>
-          <MenuItem
-            icon={<Rocket />}
-            onSelect={() => {
-              setWorkflowsMenuOpen(false)
-              navigateToSection('deployments')
-            }}
-          >
-            Deployments
-          </MenuItem>
-          <MenuSeparator />
-          <MenuItem
-            icon={<Trash2 />}
-            onSelect={() => {
-              setWorkflowsMenuOpen(false)
-              setTrashOpen(true)
-            }}
-          >
-            Recently Deleted
           </MenuItem>
         </FloatingMenu>
 
@@ -2085,7 +1711,7 @@ export function FilesWorkspace() {
               navigateToSection('settings')
             }}
           >
-            Settings & API Keys
+            Workspace Settings
           </MenuItem>
           <MenuItem
             icon={<Trash2 />}
@@ -2114,13 +1740,9 @@ export function FilesWorkspace() {
         <div className='flex items-center justify-between gap-2 overflow-x-auto border-[var(--border)] border-b bg-[var(--surface-1)] px-3 py-1.5 md:hidden'>
           <div className='flex items-center gap-1'>
             {[
-              { id: 'chat' as const, label: 'Chat' },
-              { id: 'integrations' as const, label: 'Integrations' },
               { id: 'tables' as const, label: 'Tables' },
               { id: 'files' as const, label: 'Files' },
-              { id: 'knowledge' as const, label: 'KB' },
-              { id: 'logs' as const, label: 'Logs' },
-              { id: 'workflows' as const, label: 'Workflows' },
+              { id: 'knowledge' as const, label: 'Knowledge bases' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -2129,10 +1751,13 @@ export function FilesWorkspace() {
                   if (tab.id === 'files') navigateToFolder(null)
                   else if (tab.id === 'knowledge')
                     navigateToKnowledge({ folderId: null, kbId: null, docId: null, chunkId: null })
-                  else navigateToSection(tab.id)
+                  else {
+                    setSelectedTableId(null)
+                    navigateToSection(tab.id)
+                  }
                 }}
                 className={cn(
-                  'rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap shrink-0',
+                  'rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0',
                   activeSection === tab.id
                     ? 'bg-[var(--surface-active)] text-[var(--text-primary)]'
                     : 'text-[var(--text-body)]'
@@ -2152,82 +1777,7 @@ export function FilesWorkspace() {
           </button>
         </div>
 
-        {activeSection === 'chat' || activeSection === 'home' ? (
-          <HomeWorkspace
-            ownerDisplayName={members[0]?.name || workspaceName}
-            activeChat={chats.find((c) => c.id === activeChatId) || null}
-            initialDraft={chatDraftPrompt}
-            workflows={workflows}
-            tables={tables}
-            knowledgeBases={kbSummary.bases}
-            files={files}
-            onChatUpdated={(updatedChat) => {
-              setChats((prev) => {
-                const exists = prev.some((c) => c.id === updatedChat.id)
-                if (exists) return prev.map((c) => (c.id === updatedChat.id ? updatedChat : c))
-                return [updatedChat, ...prev]
-              })
-            }}
-            onSelectChat={(chatId) => {
-              setActiveChatId(chatId)
-              if (chatId === null) setChatDraftPrompt('')
-            }}
-            onOpenWorkflow={(wfId) => navigateToSection('workflows', wfId)}
-            onOpenTable={(tblId) => {
-              setSelectedTableId(tblId)
-              navigateToSection('tables')
-            }}
-            onOpenIntegration={(intId) => {
-              setFocusIntegrationId(intId)
-              navigateToSection('integrations')
-            }}
-            onNavigateSection={(sec) => {
-              if (sec === 'files') navigateToFolder(null)
-              else if (sec === 'knowledge')
-                navigateToKnowledge({ folderId: null, kbId: null, docId: null, chunkId: null })
-              else navigateToSection(sec)
-            }}
-            onWorkspaceDataChanged={async () => {
-              await Promise.all([refreshWorkflows(), refreshTables(), refreshWorkspace()])
-            }}
-          />
-        ) : activeSection === 'integrations' ? (
-          <IntegrationsWorkspace
-            integrations={integrations}
-            skills={skills}
-            initialFocusId={focusIntegrationId}
-            onClearFocusId={() => setFocusIntegrationId(null)}
-            onIntegrationsChanged={refreshIntegrations}
-            onSkillsChanged={refreshSkills}
-            onExploreInChat={(seedPrompt) => {
-              setActiveChatId(null)
-              setChatDraftPrompt(seedPrompt || '')
-              navigateToSection('chat')
-            }}
-            onOpenWorkflow={(wfId) => navigateToSection('workflows', wfId)}
-            onWorkflowsChanged={refreshWorkflows}
-          />
-        ) : activeSection === 'workflows' ? (
-          <WorkflowsWorkspace
-            workflows={workflows}
-            activeWorkflowId={activeWorkflowId}
-            knowledgeBases={kbSummary.bases}
-            tables={tables}
-            files={files}
-            onSelectWorkflow={(wfId) => navigateToSection('workflows', wfId)}
-            onCreateWorkflow={async () => {
-              const { workflow } = await createWorkflow({ name: 'Untitled Workflow' })
-              await refreshWorkflows()
-              navigateToSection('workflows', workflow.id)
-            }}
-            onWorkflowsChanged={async () => {
-              await refreshWorkflows()
-              await refreshTables()
-              await refreshWorkspace()
-            }}
-            onLogCreated={(log) => setLogs((prev) => [log, ...prev])}
-          />
-        ) : activeSection === 'tables' ? (
+        {activeSection === 'tables' ? (
           <TablesWorkspace
             tables={tables}
             tableFolders={tableFolders}
@@ -2235,23 +1785,6 @@ export function FilesWorkspace() {
             selectedTableId={selectedTableId}
             onSelectTable={setSelectedTableId}
             onTablesChanged={refreshTables}
-          />
-        ) : activeSection === 'logs' ? (
-          <LogsWorkspace logs={logs} onRefreshLogs={refreshLogs} />
-        ) : activeSection === 'templates' ? (
-          <TemplatesWorkspace
-            templates={templates}
-            onClonedWorkflow={async (wfId) => {
-              await refreshWorkflows()
-              navigateToSection('workflows', wfId)
-            }}
-          />
-        ) : activeSection === 'deployments' ? (
-          <DeploymentsWorkspace
-            workflows={workflows}
-            onOpenWorkflow={(wfId) => navigateToSection('workflows', wfId)}
-            onWorkflowsChanged={refreshWorkflows}
-            onLogCreated={(log) => setLogs((prev) => [log, ...prev])}
           />
         ) : activeSection === 'settings' ? (
           <SettingsWorkspace
@@ -2758,16 +2291,17 @@ export function FilesWorkspace() {
       <CommandPaletteModal
         open={commandOpen}
         onOpenChange={setCommandOpen}
-        workflows={workflows}
         tables={tables}
         files={files}
         knowledgeBases={kbSummary.bases}
-        integrations={integrations}
-        chats={chats}
-        onNavigateSection={(sec, wfId) => navigateToSection(sec, wfId)}
-        onSelectChat={(chatId) => {
-          setActiveChatId(chatId)
-          navigateToSection('chat')
+        onNavigateSection={(sec) => {
+          if (sec === 'files') navigateToFolder(null)
+          else if (sec === 'knowledge')
+            navigateToKnowledge({ folderId: null, kbId: null, docId: null, chunkId: null })
+          else {
+            setSelectedTableId(null)
+            navigateToSection(sec)
+          }
         }}
         onSelectTable={(tblId) => {
           setSelectedTableId(tblId)
@@ -2777,58 +2311,13 @@ export function FilesWorkspace() {
         onSelectKb={(kb) =>
           navigateToKnowledge({ folderId: kb.folderId, kbId: kb.id, docId: null, chunkId: null })
         }
-        onSelectIntegration={(intId) => {
-          setFocusIntegrationId(intId)
-          navigateToSection('integrations')
-        }}
       />
 
       <WorkspaceHelpModal
         open={helpOpen}
         onOpenChange={setHelpOpen}
-        onOpenTemplates={() => navigateToSection('templates')}
         onOpenSettings={() => navigateToSection('settings')}
       />
-
-      <Modal
-        open={newWfFolderOpen}
-        onOpenChange={setNewWfFolderOpen}
-        title='New Workflow Folder'
-        footer={
-          <div className='flex justify-end gap-2'>
-            <button
-              type='button'
-              onClick={() => setNewWfFolderOpen(false)}
-              className='rounded-lg border border-[var(--border)] px-3 py-1.5 text-[12.5px] text-[var(--text-secondary)]'
-            >
-              Cancel
-            </button>
-            <button
-              type='button'
-              disabled={!newWfFolderName.trim()}
-              onClick={async () => {
-                if (!newWfFolderName.trim()) return
-                await createWorkflowFolder(newWfFolderName.trim())
-                setNewWfFolderName('')
-                setNewWfFolderOpen(false)
-                await refreshWorkflows()
-                toast.success('Created workflow folder')
-              }}
-              className='rounded-lg bg-[var(--text-primary)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--text-inverse)] disabled:opacity-45 dark:bg-white dark:text-[var(--bg)]'
-            >
-              Create folder
-            </button>
-          </div>
-        }
-      >
-        <input
-          type='text'
-          value={newWfFolderName}
-          onChange={(e) => setNewWfFolderName(e.target.value)}
-          placeholder='e.g. Support Automation'
-          className='w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none'
-        />
-      </Modal>
     </div>
   )
 }

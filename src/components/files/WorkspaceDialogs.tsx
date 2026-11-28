@@ -1,60 +1,40 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Activity,
-  Blocks,
   BookOpen,
   Database,
   File as FileIcon,
   Folder,
-  Home,
   Keyboard,
   Search,
   Table2,
-  Workflow,
 } from 'lucide-react'
 import { Modal } from '@/src/components/ui/OverlayPrimitives'
 import type { KnowledgeBaseData } from '@/src/types/knowledge'
 import type { WorkspaceFileRecord } from '@/src/types/files'
-import type {
-  ChatThread,
-  IntegrationItem,
-  SimWorkspaceSection,
-  WorkflowRecord,
-  WorkspaceTable,
-} from '@/src/types/sim'
+import type { SimWorkspaceSection, WorkspaceTable } from '@/src/types/sim'
 
 interface CommandPaletteModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  workflows: WorkflowRecord[]
   tables: WorkspaceTable[]
   files: WorkspaceFileRecord[]
   knowledgeBases: KnowledgeBaseData[]
-  integrations: IntegrationItem[]
-  chats: ChatThread[]
-  onNavigateSection: (section: SimWorkspaceSection, workflowId?: string | null) => void
-  onSelectChat: (chatId: string) => void
+  onNavigateSection: (section: SimWorkspaceSection) => void
   onSelectTable: (tableId: string) => void
   onSelectFile: (file: WorkspaceFileRecord) => void
   onSelectKb: (kb: KnowledgeBaseData) => void
-  onSelectIntegration: (integrationId: string) => void
 }
 
 export function CommandPaletteModal({
   open,
   onOpenChange,
-  workflows,
   tables,
   files,
   knowledgeBases,
-  integrations,
-  chats,
   onNavigateSection,
-  onSelectChat,
   onSelectTable,
   onSelectFile,
   onSelectKb,
-  onSelectIntegration,
 }: CommandPaletteModalProps) {
   const [query, setQuery] = useState('')
 
@@ -69,39 +49,23 @@ export function CommandPaletteModal({
       group: string
       label: string
       sub?: string
-      icon: typeof Workflow
+      icon: typeof Table2
       onSelect: () => void
     }> = []
 
-    const navItems: Array<{ label: string; sec: SimWorkspaceSection; icon: typeof Workflow }> = [
-      { label: 'New chat', sec: 'chat', icon: Home },
-      { label: 'Integrations & Skills', sec: 'integrations', icon: Blocks },
+    const navItems: Array<{ label: string; sec: SimWorkspaceSection; icon: typeof Table2 }> = [
       { label: 'Tables', sec: 'tables', icon: Table2 },
       { label: 'Files', sec: 'files', icon: Folder },
       { label: 'Knowledge bases', sec: 'knowledge', icon: Database },
-      { label: 'Logs', sec: 'logs', icon: Activity },
     ]
     for (const nav of navItems) {
       if (!q || nav.label.toLowerCase().includes(q)) {
         items.push({
           key: `nav-${nav.sec}`,
-          group: 'Navigation',
+          group: 'Workspace',
           label: nav.label,
           icon: nav.icon,
           onSelect: () => onNavigateSection(nav.sec),
-        })
-      }
-    }
-
-    for (const wf of workflows) {
-      if (!q || wf.name.toLowerCase().includes(q)) {
-        items.push({
-          key: `wf-${wf.id}`,
-          group: 'Workflows',
-          label: wf.name,
-          sub: `${wf.nodes.length} blocks`,
-          icon: Workflow,
-          onSelect: () => onNavigateSection('workflows', wf.id),
         })
       }
     }
@@ -132,7 +96,7 @@ export function CommandPaletteModal({
       }
     }
 
-    for (const fl of files.slice(0, 12)) {
+    for (const fl of files.slice(0, 16)) {
       if (!q || fl.name.toLowerCase().includes(q)) {
         items.push({
           key: `fl-${fl.id}`,
@@ -144,46 +108,16 @@ export function CommandPaletteModal({
       }
     }
 
-    for (const c of chats) {
-      if (!q || c.title.toLowerCase().includes(q)) {
-        items.push({
-          key: `chat-${c.id}`,
-          group: 'Chats',
-          label: c.title,
-          icon: Home,
-          onSelect: () => onSelectChat(c.id),
-        })
-      }
-    }
-
-    for (const intg of integrations) {
-      if (q && intg.name.toLowerCase().includes(q)) {
-        items.push({
-          key: `int-${intg.id}`,
-          group: 'Integrations',
-          label: intg.name,
-          sub: intg.connected ? 'Connected' : intg.category,
-          icon: Blocks,
-          onSelect: () => onSelectIntegration(intg.id),
-        })
-      }
-    }
-
     return items.slice(0, 24)
   }, [
     query,
-    workflows,
     tables,
     files,
     knowledgeBases,
-    integrations,
-    chats,
     onNavigateSection,
-    onSelectChat,
     onSelectTable,
     onSelectFile,
     onSelectKb,
-    onSelectIntegration,
   ])
 
   return (
@@ -196,7 +130,7 @@ export function CommandPaletteModal({
             type='text'
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder='Search workflows, tables, files, knowledge bases, integrations...'
+            placeholder='Search tables, files, knowledge bases...'
             className='min-w-0 flex-1 bg-transparent text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]'
           />
         </div>
@@ -240,12 +174,10 @@ export function CommandPaletteModal({
 export function WorkspaceHelpModal({
   open,
   onOpenChange,
-  onOpenTemplates,
   onOpenSettings,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onOpenTemplates: () => void
   onOpenSettings: () => void
 }) {
   return (
@@ -264,7 +196,7 @@ export function WorkspaceHelpModal({
           {[
             { label: 'Quick search command palette', keys: '⌘ K' },
             { label: 'Toggle workspace sidebar', keys: '⌘ B' },
-            { label: 'Save active file or workflow', keys: '⌘ S' },
+            { label: 'Save active file', keys: '⌘ S' },
             { label: 'Find in Files / Editor', keys: '⌘ F' },
           ].map((row) => (
             <div key={row.label} className='flex items-center justify-between text-[13px]'>
@@ -281,21 +213,11 @@ export function WorkspaceHelpModal({
             type='button'
             onClick={() => {
               onOpenChange(false)
-              onOpenTemplates()
-            }}
-            className='rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
-          >
-            Browse Workflow Templates
-          </button>
-          <button
-            type='button'
-            onClick={() => {
-              onOpenChange(false)
               onOpenSettings()
             }}
             className='rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
           >
-            Workspace Settings & API Keys
+            Workspace Settings
           </button>
           <a
             href='https://docs.sim.ai'

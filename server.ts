@@ -106,6 +106,8 @@ function inferMimeType(filename: string, provided?: string): string {
     xml: 'application/xml',
     toml: 'application/toml',
     pdf: 'application/pdf',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    doc: 'application/msword',
     png: 'image/png',
     jpg: 'image/jpeg',
     jpeg: 'image/jpeg',
@@ -162,388 +164,26 @@ function readBlobBuffer(blobName: string): Buffer {
 
 function seedInitialDb(): SimFilesDb {
   ensureDirs()
-  const now = Date.now()
-  const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString()
 
   const members: MemberRecord[] = [
-    { id: 'usr_maya', name: 'Maya Lin', email: 'maya@sim.ai', initials: 'ML', color: '#33b4ff' },
-    { id: 'usr_lucas', name: 'Lucas Bernard', email: 'lucas@sim.ai', initials: 'LB', color: '#6f3dfa' },
-    { id: 'usr_aria', name: 'Aria Patel', email: 'aria@sim.ai', initials: 'AP', color: '#33c482' },
-  ]
-
-  const folderSpecsId = 'fld_specs'
-  const folderDatasetsId = 'fld_datasets'
-  const folderArtifactsId = 'fld_artifacts'
-
-  const folders: FolderDbRecord[] = [
     {
-      id: folderSpecsId,
-      name: 'Agent Specs',
-      parentId: null,
-      userId: 'usr_maya',
-      createdAt: ago(2880),
-      updatedAt: ago(95),
-      deletedAt: null,
-    },
-    {
-      id: folderDatasetsId,
-      name: 'Datasets',
-      parentId: null,
-      userId: 'usr_lucas',
-      createdAt: ago(1900),
-      updatedAt: ago(320),
-      deletedAt: null,
-    },
-    {
-      id: folderArtifactsId,
-      name: 'Artifacts',
-      parentId: folderSpecsId,
-      userId: 'usr_aria',
-      createdAt: ago(1440),
-      updatedAt: ago(180),
-      deletedAt: null,
+      id: 'usr_owner',
+      name: 'Workspace Owner',
+      email: 'owner@workspace.local',
+      initials: 'WO',
+      color: '#33b4ff',
     },
   ]
-
-  const seedContents: Array<{
-    id: string
-    name: string
-    type: string
-    folderId: string | null
-    uploadedBy: string
-    uploadedAt: string
-    updatedAt: string
-    content: string
-    pinned?: boolean
-  }> = [
-    {
-      id: 'fil_arch',
-      name: 'workspace-architecture.md',
-      type: 'text/markdown',
-      folderId: null,
-      uploadedBy: 'usr_maya',
-      uploadedAt: ago(4200),
-      updatedAt: ago(18),
-      pinned: true,
-      content: `# Workspace Files Architecture
-
-Centralized file library shared across workflows, agents, and team members.
-
-## Core Capabilities
-
-- **Hierarchical Folders**: Nested directories with drag-and-drop reorganization and spring-loaded breadcrumb navigation.
-- **Multi-Format Preview**: Live rich markdown editing, interactive HTML artifacts, sortable CSV data grids, Mermaid diagrams, and SVG zoomable canvases.
-- **Granular Sharing**: Generate public, password-protected, or email-allowlisted share links per document.
-
-## Supported File Categories
-
-| Category | Extensions | Mode |
-| --- | --- | --- |
-| Rich Document | \`.md\` | Inline Rich Editor |
-| Structured Data | \`.csv\`, \`.json\` | Data Grid & Split View |
-| Web & Vector | \`.html\`, \`.svg\`, \`.mmd\` | Sandboxed Live Preview |
-| Media & Docs | \`.png\`, \`.webp\`, \`.pdf\` | Zoomable / Embedded |
-
-## Keyboard Shortcuts
-
-1. Press \`Cmd/Ctrl + F\` in the list or inside a document to find matches.
-2. Press \`Cmd/Ctrl + A\` to select all rows in the active directory.
-3. Press \`Cmd/Ctrl + S\` inside any editor to save immediately.
-
-> Tip: Type \`/\` inside a Markdown document to open the block command menu.
-`,
-    },
-    {
-      id: 'fil_metrics',
-      name: 'execution-metrics.csv',
-      type: 'text/csv',
-      folderId: null,
-      uploadedBy: 'usr_lucas',
-      uploadedAt: ago(1400),
-      updatedAt: ago(65),
-      content: `run_id,workflow_name,status,duration_ms,tokens_used,cost_usd,environment
-run_9041,Lead Enrichment Pipeline,success,1420,4820,0.0142,production
-run_9042,Support Ticket Triage,success,890,2190,0.0064,production
-run_9043,Invoice PDF Extractor,success,3140,9410,0.0281,production
-run_9044,Weekly Digest Synthesizer,warning,4810,15200,0.0456,staging
-run_9045,Lead Enrichment Pipeline,success,1310,4510,0.0135,production
-run_9046,CRM Contact Deduper,failed,620,1180,0.0031,production
-run_9047,Contract Clause Reviewer,success,5290,18400,0.0552,production
-run_9048,Support Ticket Triage,success,940,2310,0.0069,production
-run_9049,Knowledge Indexer,success,2750,7640,0.0229,staging
-run_9050,Onboarding Concierge,success,1180,3420,0.0102,production
-run_9051,Invoice PDF Extractor,success,2980,8950,0.0268,production
-run_9052,Release Notes Writer,success,1640,5120,0.0153,production`,
-    },
-    {
-      id: 'fil_pipeline',
-      name: 'routing-flow.mmd',
-      type: 'text/x-mermaid',
-      folderId: null,
-      uploadedBy: 'usr_aria',
-      uploadedAt: ago(960),
-      updatedAt: ago(140),
-      content: `flowchart LR
-  Upload[File Upload / Drop] --> Classify{Detect Category}
-  Classify -->|Markdown| RichEditor[Inline Rich Editor]
-  Classify -->|CSV / JSON| DataGrid[Table & Split View]
-  Classify -->|HTML / SVG / Mermaid| Sandbox[Sandboxed Preview]
-  Classify -->|ZIP Archive| Unzip[Extract to Folder]
-  RichEditor --> Share[Share Link Controls]
-  DataGrid --> Share
-  Sandbox --> Share`,
-    },
-    {
-      id: 'fil_artifact',
-      name: 'latency-snapshot.html',
-      type: 'text/html',
-      folderId: null,
-      uploadedBy: 'usr_maya',
-      uploadedAt: ago(720),
-      updatedAt: ago(210),
-      content: `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 28px; background: #fafafa; color: #1a1a1a; }
-    .card { max-width: 680px; margin: 0 auto; background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 24px; }
-    h1 { font-size: 18px; margin: 0 0 6px; }
-    p { font-size: 13px; color: #525252; margin: 0 0 20px; }
-    .bars { display: flex; flex-direction: column; gap: 12px; }
-    .row { display: grid; grid-template-columns: 150px 1fr 64px; align-items: center; gap: 12px; font-size: 13px; }
-    .track { height: 10px; background: #f3f3f3; border-radius: 6px; overflow: hidden; }
-    .fill { height: 100%; background: #1a1a1a; border-radius: 6px; transition: width 0.3s ease; }
-    .val { text-align: right; font-variant-numeric: tabular-nums; color: #525252; }
-    button { margin-top: 18px; padding: 7px 14px; border-radius: 8px; border: 1px solid #d8d8d8; background: #fff; cursor: pointer; font-size: 12px; font-weight: 500; }
-    button:hover { background: #f2f2f2; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Stage Latency Breakdown (P95)</h1>
-    <p>Interactive HTML artifact previewed safely inside an isolated sandbox.</p>
-    <div class="bars" id="bars"></div>
-    <button onclick="shuffle()">Simulate Sample Run</button>
-  </div>
-  <script>
-    const stages = [
-      { label: 'Upload & Hash', ms: 140 },
-      { label: 'MIME Inspection', ms: 65 },
-      { label: 'Index Extraction', ms: 420 },
-      { label: 'Vector Chunking', ms: 290 },
-      { label: 'Cache Commit', ms: 95 }
-    ];
-    function render() {
-      const max = Math.max(...stages.map(s => s.ms));
-      document.getElementById('bars').innerHTML = stages.map(s =>
-        '<div class="row"><span>' + s.label + '</span><div class="track"><div class="fill" style="width:' + Math.round((s.ms / max) * 100) + '%"></div></div><span class="val">' + s.ms + ' ms</span></div>'
-      ).join('');
-    }
-    function shuffle() {
-      stages.forEach(s => { s.ms = Math.max(40, Math.round(s.ms * (0.7 + Math.random() * 0.6))); });
-      render();
-    }
-    render();
-  </script>
-</body>
-</html>`,
-    },
-    {
-      id: 'fil_config',
-      name: 'agent-runtime.json',
-      type: 'application/json',
-      folderId: null,
-      uploadedBy: 'usr_lucas',
-      uploadedAt: ago(540),
-      updatedAt: ago(250),
-      content: `{
-  "workspace": "Core Automation",
-  "version": "2.4.0",
-  "storage": {
-    "maxFileSizeMb": 50,
-    "indexFormats": ["md", "csv", "json", "txt", "pdf"],
-    "retentionDays": 30
-  },
-  "agents": [
-    {
-      "id": "triage-bot",
-      "model": "gemini-2.5-flash",
-      "temperature": 0.2,
-      "tools": ["file_read", "file_search", "csv_query"]
-    },
-    {
-      "id": "report-composer",
-      "model": "gemini-2.5-pro",
-      "temperature": 0.4,
-      "tools": ["file_write", "chart_render"]
-    }
-  ]
-}`,
-    },
-    {
-      id: 'fil_logo',
-      name: 'workspace-topology.svg',
-      type: 'image/svg+xml',
-      folderId: null,
-      uploadedBy: 'usr_aria',
-      uploadedAt: ago(400),
-      updatedAt: ago(300),
-      content: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
-  <rect width="640" height="360" rx="16" fill="#1b1b1b"/>
-  <rect x="48" y="64" width="160" height="84" rx="10" fill="#232323" stroke="#444444" stroke-width="1.5"/>
-  <text x="128" y="102" fill="#e6e6e6" font-family="system-ui, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Files Store</text>
-  <text x="128" y="122" fill="#969696" font-family="monospace" font-size="11" text-anchor="middle">/workspace/files</text>
-  <rect x="240" y="64" width="160" height="84" rx="10" fill="#232323" stroke="#33b4ff" stroke-width="1.5"/>
-  <text x="320" y="102" fill="#e6e6e6" font-family="system-ui, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Parser Engine</text>
-  <text x="320" y="122" fill="#33b4ff" font-family="monospace" font-size="11" text-anchor="middle">MIME + AST</text>
-  <rect x="432" y="64" width="160" height="84" rx="10" fill="#232323" stroke="#33c482" stroke-width="1.5"/>
-  <text x="512" y="102" fill="#e6e6e6" font-family="system-ui, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Live Viewer</text>
-  <text x="512" y="122" fill="#33c482" font-family="monospace" font-size="11" text-anchor="middle">Edit / Split / View</text>
-  <path d="M208 106 H240 M400 106 H432" stroke="#6e6e6e" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <rect x="144" y="210" width="352" height="86" rx="10" fill="#242424" stroke="#444444" stroke-width="1.5"/>
-  <text x="320" y="248" fill="#e6e6e6" font-family="system-ui, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Public Share &amp; Zip Export</text>
-  <text x="320" y="268" fill="#969696" font-family="monospace" font-size="11" text-anchor="middle">Public · Password · Email Allowlist</text>
-  <path d="M320 148 V210" stroke="#6e6e6e" stroke-width="1.5"/>
-</svg>`,
-    },
-    {
-      id: 'fil_ts',
-      name: 'file-parser.ts',
-      type: 'application/typescript',
-      folderId: null,
-      uploadedBy: 'usr_maya',
-      uploadedAt: ago(280),
-      updatedAt: ago(115),
-      content: `export interface ParsedWorkspaceFile {
-  id: string
-  extension: string
-  previewable: boolean
-  lineCount: number
-}
-
-export function inspectWorkspaceFile(
-  id: string,
-  filename: string,
-  content: string
-): ParsedWorkspaceFile {
-  const dotIdx = filename.lastIndexOf('.')
-  const extension = dotIdx > -1 ? filename.slice(dotIdx + 1).toLowerCase() : 'txt'
-  const previewable = new Set(['md', 'html', 'csv', 'svg', 'mmd']).has(extension)
-
-  return {
-    id,
-    extension,
-    previewable,
-    lineCount: content.split('\\n').length,
-  }
-}
-`,
-    },
-    {
-      id: 'fil_prompt',
-      name: 'prompt-guidelines.md',
-      type: 'text/markdown',
-      folderId: folderSpecsId,
-      uploadedBy: 'usr_maya',
-      uploadedAt: ago(2100),
-      updatedAt: ago(95),
-      content: `# Prompt Guidelines
-
-Standards for system prompts stored in the workspace file library.
-
-- Keep system instructions concise and deterministic.
-- Reference workspace files by relative path rather than hardcoding URLs.
-- Validate structured JSON outputs against strict schemas.
-`,
-    },
-    {
-      id: 'fil_policy',
-      name: 'routing-policy.yaml',
-      type: 'application/x-yaml',
-      folderId: folderSpecsId,
-      uploadedBy: 'usr_aria',
-      uploadedAt: ago(1700),
-      updatedAt: ago(400),
-      content: `policy: workspace-file-routing
-version: 1.2
-rules:
-  - match: "*.md"
-    viewer: rich-markdown
-    autosave_ms: 800
-  - match: "*.csv"
-    viewer: data-table
-    split_mode: true
-  - match: "*.html"
-    viewer: sandboxed-iframe
-    csp: strict
-`,
-    },
-    {
-      id: 'fil_segments',
-      name: 'customer-segments.csv',
-      type: 'text/csv',
-      folderId: folderDatasetsId,
-      uploadedBy: 'usr_lucas',
-      uploadedAt: ago(1800),
-      updatedAt: ago(320),
-      content: `segment_id,segment_name,accounts,arr_usd,retention_pct
-seg_01,Enterprise AI Teams,42,840000,97.4
-seg_02,Growth SaaS Operators,128,612000,93.1
-seg_03,Research Labs,31,294000,95.8
-seg_04,Developer Agencies,76,348000,89.5`,
-    },
-    {
-      id: 'fil_release',
-      name: 'sim-release-notes.md',
-      type: 'text/markdown',
-      folderId: folderArtifactsId,
-      uploadedBy: 'usr_aria',
-      uploadedAt: ago(1200),
-      updatedAt: ago(180),
-      content: `# Release Notes — Files v2
-
-## Highlights
-
-- Added multi-file ZIP archive export and one-click extraction.
-- Added hover Path popover with backdrop veil in header breadcrumbs.
-- Added instant cross-folder search with Location column.
-`,
-    },
-  ]
-
-  const files: FileDbRecord[] = []
-  const pinnedFileIds: string[] = []
-
-  for (const item of seedContents) {
-    const blobName = `${item.id}.blob`
-    const size = writeBlobText(blobName, item.content)
-    files.push({
-      id: item.id,
-      name: item.name,
-      type: item.type,
-      size,
-      folderId: item.folderId,
-      uploadedBy: item.uploadedBy,
-      uploadedAt: item.uploadedAt,
-      updatedAt: item.updatedAt,
-      isBinary: false,
-      blobName,
-      deletedAt: null,
-    })
-    if (item.pinned) pinnedFileIds.push(item.id)
-  }
 
   const db: SimFilesDb = {
     workspaceId: 'ws_sim_studio',
     workspaceName: 'Sim Studio Workspace',
     members,
-    folders,
-    files,
+    folders: [],
+    files: [],
     shares: [],
-    pinnedFileIds,
-    pinnedFolderIds: [folderSpecsId],
+    pinnedFileIds: [],
+    pinnedFolderIds: [],
   }
 
   fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2))
@@ -787,7 +427,7 @@ async function startServer(): Promise<void> {
       type,
       size,
       folderId,
-      uploadedBy: db.members[0]?.id || 'usr_maya',
+      uploadedBy: db.members[0]?.id || 'usr_owner',
       uploadedAt: now,
       updatedAt: now,
       isBinary: false,
@@ -825,7 +465,7 @@ async function startServer(): Promise<void> {
       type,
       size,
       folderId,
-      uploadedBy: db.members[0]?.id || 'usr_maya',
+      uploadedBy: db.members[0]?.id || 'usr_owner',
       uploadedAt: now,
       updatedAt: now,
       isBinary,
@@ -912,7 +552,7 @@ async function startServer(): Promise<void> {
         id: rootFolderId,
         name: rootFolderName,
         parentId: targetParentId,
-        userId: db.members[0]?.id || 'usr_maya',
+        userId: db.members[0]?.id || 'usr_owner',
         createdAt: now,
         updatedAt: now,
         deletedAt: null,
@@ -934,7 +574,7 @@ async function startServer(): Promise<void> {
               id: newId,
               name: part,
               parentId,
-              userId: db.members[0]?.id || 'usr_maya',
+              userId: db.members[0]?.id || 'usr_owner',
               createdAt: now,
               updatedAt: now,
               deletedAt: null,
@@ -969,7 +609,7 @@ async function startServer(): Promise<void> {
           type,
           size,
           folderId,
-          uploadedBy: db.members[0]?.id || 'usr_maya',
+          uploadedBy: db.members[0]?.id || 'usr_owner',
           uploadedAt: now,
           updatedAt: now,
           isBinary,
@@ -1200,7 +840,7 @@ async function startServer(): Promise<void> {
       id: makeId('fld'),
       name,
       parentId,
-      userId: db.members[0]?.id || 'usr_maya',
+      userId: db.members[0]?.id || 'usr_owner',
       createdAt: now,
       updatedAt: now,
       deletedAt: null,
@@ -1437,7 +1077,7 @@ async function startServer(): Promise<void> {
         type: mimeType,
         size,
         folderId: null,
-        uploadedBy: db.members[0]?.id || 'usr_maya',
+        uploadedBy: db.members[0]?.id || 'usr_owner',
         uploadedAt: now,
         updatedAt: now,
         isBinary: false,

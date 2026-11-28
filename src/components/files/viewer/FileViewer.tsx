@@ -1,5 +1,7 @@
 import { memo } from 'react'
 import { Download, FileWarning } from 'lucide-react'
+import { DocxPreview } from '@/src/components/files/viewer/DocxPreview'
+import { PdfPreview } from '@/src/components/files/viewer/PdfPreview'
 import { PreviewPanel, ZoomablePreview } from '@/src/components/files/viewer/PreviewPanel'
 import { RichMarkdownEditor } from '@/src/components/files/viewer/RichMarkdownEditor'
 import { TextEditor } from '@/src/components/files/viewer/TextEditor'
@@ -130,10 +132,22 @@ export const FileViewer = memo(function FileViewer({
 
   if (category === 'iframe-previewable') {
     return (
-      <iframe
-        title={file.name}
-        src={rawUrl}
-        className='h-full w-full flex-1 border-0 bg-[var(--surface-1)]'
+      <PdfPreview
+        url={rawUrl}
+        filename={file.name}
+        fileSize={file.size}
+        onDownload={onDownload}
+      />
+    )
+  }
+
+  if (category === 'docx-previewable') {
+    return (
+      <DocxPreview
+        url={rawUrl}
+        filename={file.name}
+        fileSize={file.size}
+        onDownload={onDownload}
       />
     )
   }

@@ -209,243 +209,12 @@ export function chunkDocumentText(rawText: string, config: ChunkingConfig): stri
 
 function seedKnowledgeDb(): KnowledgeDb {
   fs.mkdirSync(DATA_DIR, { recursive: true })
-  const now = Date.now()
-  const ago = (mins: number) => new Date(now - mins * 60_000).toISOString()
-
-  const engFolderId = 'kbf_eng'
-  const baseProdId = 'kb_product_docs'
-  const baseSupportId = 'kb_support_playbooks'
-
-  const folders: KnowledgeFolderRecord[] = [
-    {
-      id: engFolderId,
-      name: 'Engineering',
-      parentId: null,
-      userId: 'usr_maya',
-      createdAt: ago(3200),
-      updatedAt: ago(90),
-    },
-  ]
-
-  const bases: KnowledgeBaseRecord[] = [
-    {
-      id: baseProdId,
-      name: 'Product & API Docs',
-      description: 'Core architecture specifications, SDK reference, and workflow execution contracts for engineering agents.',
-      folderId: engFolderId,
-      userId: 'usr_maya',
-      createdAt: ago(2900),
-      updatedAt: ago(25),
-      chunkingConfig: {
-        strategy: 'recursive',
-        minChunkSize: 80,
-        maxChunkSize: 450,
-        overlapSize: 40,
-      },
-      tagDefinitions: [
-        { id: 'tag_cat', slot: 'tag1', displayName: 'category', fieldType: 'text' },
-        { id: 'tag_ver', slot: 'tag2', displayName: 'version', fieldType: 'text' },
-        { id: 'tag_aud', slot: 'tag3', displayName: 'audience', fieldType: 'text' },
-      ],
-      connectors: [
-        {
-          id: 'conn_ws_1',
-          type: 'workspace_files',
-          name: 'Workspace Files',
-          status: 'active',
-          lastSyncedAt: ago(25),
-          itemCount: 2,
-          configSummary: 'Syncs Markdown & text docs from Workspace Files',
-        },
-        {
-          id: 'conn_gh_1',
-          type: 'github',
-          name: 'simstudioai/sim',
-          status: 'active',
-          lastSyncedAt: ago(110),
-          itemCount: 1,
-          configSummary: 'apps/sim/docs/*.mdx (main)',
-        },
-      ],
-    },
-    {
-      id: baseSupportId,
-      name: 'Customer Support Playbooks',
-      description: 'Escalation runbooks, SLA targets, and billing troubleshooting guides.',
-      folderId: null,
-      userId: 'usr_aria',
-      createdAt: ago(1800),
-      updatedAt: ago(140),
-      chunkingConfig: {
-        strategy: 'sentence',
-        minChunkSize: 60,
-        maxChunkSize: 380,
-        overlapSize: 30,
-      },
-      tagDefinitions: [
-        { id: 'tag_tier', slot: 'tag1', displayName: 'tier', fieldType: 'text' },
-        { id: 'tag_region', slot: 'tag2', displayName: 'region', fieldType: 'text' },
-      ],
-      connectors: [
-        {
-          id: 'conn_notion_1',
-          type: 'notion',
-          name: 'Support Handbook',
-          status: 'active',
-          lastSyncedAt: ago(140),
-          itemCount: 2,
-          configSummary: 'Notion Workspace · Escalations & SLAs',
-        },
-      ],
-    },
-  ]
-
-  const seedDocs: Array<{
-    id: string
-    knowledgeBaseId: string
-    filename: string
-    mimeType: string
-    uploadedAt: string
-    updatedAt: string
-    connectorId: string | null
-    tags: Record<string, string>
-    text: string
-  }> = [
-    {
-      id: 'kdoc_runtime',
-      knowledgeBaseId: baseProdId,
-      filename: 'workflow-runtime-spec.md',
-      mimeType: 'text/markdown',
-      uploadedAt: ago(2800),
-      updatedAt: ago(25),
-      connectorId: 'conn_ws_1',
-      tags: { tag1: 'architecture', tag2: '2.4', tag3: 'developers' },
-      text: `# Workflow Execution Runtime
-
-Every workflow executes inside an isolated DAG scheduler. Nodes emit typed JSON envelopes containing execution metadata, latency metrics, and output payloads.
-
-## Parallel Branching & Retries
-
-When a router node splits execution into parallel branches, each branch receives an immutable snapshot of upstream state. Transient HTTP failures (429, 502, 503) automatically trigger exponential backoff up to three attempts.
-
-## Streaming & Tool Calling
-
-Streaming blocks flush partial deltas over Server-Sent Events (SSE) while preserving structured tool-call boundaries. Tool results are validated against Zod schemas before downstream blocks execute.`,
-    },
-    {
-      id: 'kdoc_auth',
-      knowledgeBaseId: baseProdId,
-      filename: 'api-authentication-guide.md',
-      mimeType: 'text/markdown',
-      uploadedAt: ago(2400),
-      updatedAt: ago(180),
-      connectorId: 'conn_gh_1',
-      tags: { tag1: 'security', tag2: '2.4', tag3: 'developers' },
-      text: `# API Authentication & Scoped Tokens
-
-Workspace API endpoints authenticate requests via Bearer API keys scoped to either a single workspace or an organization.
-
-## Rate Limiting & Quotas
-
-Default workspace rate limits allow 120 requests per minute per API key. Burst traffic returns HTTP 429 with a Retry-After header indicating cooldown duration in seconds.
-
-## Webhook Signature Verification
-
-Incoming webhook payloads are signed with HMAC-SHA256 using the endpoint secret. Always compare digests using constant-time verification before parsing event bodies.`,
-    },
-    {
-      id: 'kdoc_chunking',
-      knowledgeBaseId: baseProdId,
-      filename: 'chunking-strategies.txt',
-      mimeType: 'text/plain',
-      uploadedAt: ago(1200),
-      updatedAt: ago(400),
-      connectorId: null,
-      tags: { tag1: 'retrieval', tag2: '2.3', tag3: 'ml-engineers' },
-      text: `Recursive chunking splits documents along natural Markdown headings and paragraph breaks before falling back to sentence boundaries. This preserves semantic coherence inside each vector chunk.
-
-Token-window chunking enforces strict fixed-token limits with configurable overlap, making it ideal for dense log files or uniform CSV extracts where structural markers are absent.`,
-    },
-    {
-      id: 'kdoc_sla',
-      knowledgeBaseId: baseSupportId,
-      filename: 'enterprise-sla-response.md',
-      mimeType: 'text/markdown',
-      uploadedAt: ago(1700),
-      updatedAt: ago(140),
-      connectorId: 'conn_notion_1',
-      tags: { tag1: 'enterprise', tag2: 'global' },
-      text: `# Enterprise SLA & Escalation Matrix
-
-Severity 1 (Production Outage): Initial engineering response within 15 minutes, continuous updates every 30 minutes until mitigation is confirmed.
-
-Severity 2 (Degraded Performance): Initial response within 2 hours during business hours. Escalate to the on-call infrastructure lead if P95 latency remains elevated for more than 45 minutes.`,
-    },
-    {
-      id: 'kdoc_billing',
-      knowledgeBaseId: baseSupportId,
-      filename: 'billing-seat-proration.md',
-      mimeType: 'text/markdown',
-      uploadedAt: ago(1500),
-      updatedAt: ago(260),
-      connectorId: 'conn_notion_1',
-      tags: { tag1: 'team', tag2: 'emea' },
-      text: `# Seat Proration & Plan Upgrades
-
-Adding new workspace members mid-cycle automatically generates a prorated line item for the remaining days in the current billing period.
-
-Downgrading seats takes effect at the next renewal date, and existing members retain read access until the cycle closes.`,
-    },
-  ]
-
-  const documents: KnowledgeDocumentRecord[] = []
-  const chunks: KnowledgeChunkRecord[] = []
-
-  for (const docSpec of seedDocs) {
-    const base = bases.find((b) => b.id === docSpec.knowledgeBaseId)!
-    const parts = chunkDocumentText(docSpec.text, base.chunkingConfig)
-    let totalDocTokens = 0
-
-    parts.forEach((part, idx) => {
-      const tok = estimateTokens(part)
-      totalDocTokens += tok
-      chunks.push({
-        id: makeId('chk'),
-        documentId: docSpec.id,
-        knowledgeBaseId: docSpec.knowledgeBaseId,
-        chunkIndex: idx,
-        content: part,
-        tokenCount: tok,
-        enabled: true,
-        createdAt: docSpec.uploadedAt,
-        updatedAt: docSpec.updatedAt,
-      })
-    })
-
-    documents.push({
-      id: docSpec.id,
-      knowledgeBaseId: docSpec.knowledgeBaseId,
-      filename: docSpec.filename,
-      mimeType: docSpec.mimeType,
-      fileSize: Buffer.byteLength(docSpec.text, 'utf8'),
-      tokenCount: totalDocTokens,
-      chunkCount: parts.length,
-      enabled: true,
-      processingStatus: 'completed',
-      processingError: null,
-      uploadedAt: docSpec.uploadedAt,
-      updatedAt: docSpec.updatedAt,
-      connectorId: docSpec.connectorId,
-      tags: docSpec.tags,
-    })
-  }
-
   const db: KnowledgeDb = {
-    folders,
-    bases,
-    documents,
-    chunks,
-    pinnedBaseIds: [baseProdId],
+    folders: [],
+    bases: [],
+    documents: [],
+    chunks: [],
+    pinnedBaseIds: [],
     pinnedFolderIds: [],
   }
 
@@ -544,7 +313,7 @@ export function registerKnowledgeRoutes(app: Express, filesBridge: WorkspaceFile
       name,
       description,
       folderId,
-      userId: 'usr_maya',
+      userId: 'usr_owner',
       createdAt: now,
       updatedAt: now,
       chunkingConfig: {
@@ -665,7 +434,7 @@ export function registerKnowledgeRoutes(app: Express, filesBridge: WorkspaceFile
       id: makeId('kbf'),
       name,
       parentId,
-      userId: 'usr_maya',
+      userId: 'usr_owner',
       createdAt: now,
       updatedAt: now,
     }

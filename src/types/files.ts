@@ -81,6 +81,7 @@ export interface FileListResponse {
 export type FileCategory =
   | 'text-editable'
   | 'iframe-previewable'
+  | 'docx-previewable'
   | 'image-previewable'
   | 'audio-previewable'
   | 'video-previewable'

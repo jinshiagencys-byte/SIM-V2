@@ -112,9 +112,6 @@ function getGenAiClient(): GoogleGenAI | null {
 }
 
 function seedIntegrationsAndChatsDb(): IntegrationsAndChatsDb {
-  const now = Date.now()
-  const ago = (m: number) => new Date(now - m * 60_000).toISOString()
-
   const integrations: IntegrationRecord[] = [
     {
       id: 'slack',
@@ -138,10 +135,10 @@ function seedIntegrationsAndChatsDb(): IntegrationsAndChatsDb {
       description: 'Send, read, search, and move Gmail messages or trigger workflows on new threads.',
       category: 'Communication',
       featured: true,
-      connected: true,
-      connectionLabel: "Agency's Jinshi's Gmail",
-      connectedAt: ago(240),
-      config: { accountEmail: 'agency@jinshi.sim.ai', labelFilter: 'INBOX' },
+      connected: false,
+      connectionLabel: '',
+      connectedAt: null,
+      config: {},
       fields: [
         { key: 'accountEmail', label: 'Account Email', placeholder: 'team@company.com' },
         { key: 'labelFilter', label: 'Trigger Label', placeholder: 'INBOX' },
@@ -358,45 +355,9 @@ function seedIntegrationsAndChatsDb(): IntegrationsAndChatsDb {
     },
   ]
 
-  const skills: AgentSkillRecord[] = [
-    {
-      id: 'skl_triage',
-      name: 'Customer Ticket Triage',
-      description: 'Classify severity, detect SLA risks, and cite exact policy rules from Knowledge Bases.',
-      instructions:
-        'Always verify account tier before assigning urgency. Check kb_product_docs for rate-limit or webhook guidance and return structured JSON with priority and owner.',
-      tools: ['knowledge_search', 'table_query', 'slack_post'],
-      enabled: true,
-      createdAt: ago(1800),
-      updatedAt: ago(90),
-    },
-    {
-      id: 'skl_crm',
-      name: 'CRM Lead Qualification',
-      description: 'Enrich inbound leads against ICP criteria and persist normalized rows to Workspace Tables.',
-      instructions:
-        'Normalize domains to lowercase, compute an ICP fit score between 0 and 100, and insert qualified leads into crm_pipeline or leads_enrichment.',
-      tools: ['table_insert', 'http_request'],
-      enabled: true,
-      createdAt: ago(1200),
-      updatedAt: ago(45),
-    },
-    {
-      id: 'skl_pr_jira',
-      name: 'PR-to-Jira Synchronization',
-      description: 'Extract Jira issue keys from GitHub PR titles and post concise status summaries.',
-      instructions:
-        'Match issue keys with pattern [A-Z]+-[0-9]+. If missing, notify the author; otherwise post a concise diff summary and transition the Jira issue to In Review.',
-      tools: ['github_pr', 'jira_update', 'slack_post'],
-      enabled: true,
-      createdAt: ago(600),
-      updatedAt: ago(20),
-    },
-  ]
-
   return {
     integrations,
-    skills,
+    skills: [],
     chats: [],
   }
 }
